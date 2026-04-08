@@ -1,41 +1,52 @@
-# Nuxt Starter Template
+# TalkMe - Premium Real-Time Chat App
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+TalkMe is a modern, high-performance real-time chat application built with **Nuxt 3**, **Supabase**, and **Nuxt UI**. It features a clean, premium interface with real-time messaging capabilities and secure authentication.
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+## ✨ Features
 
-- [Live demo](https://starter-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+- **Real-Time Messaging**: Instant message delivery powered by Supabase Realtime.
+- **Dynamic Rooms**: Join and interact across different chat channels.
+- **Secure Authentication**: Integrated Supabase Auth (Email/Password & Social support).
+- **Premium UI**: Built with Nuxt UI and Tailwind CSS for a sleek, responsive design.
+- **TypeScript First**: Fully typed for a better developer experience.
 
-<a href="https://starter-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png">
-    <img alt="Nuxt Starter Template" src="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png" width="830" height="466">
-  </picture>
-</a>
+## 🛠️ Tech Stack
 
-> The starter template for Vue is on https://github.com/nuxt-ui-templates/starter-vue.
+- **Framework**: [Nuxt 3](https://nuxt.com/)
+- **Backend/Database**: [Supabase](https://supabase.com/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **UI Components**: [Nuxt UI](https://ui.nuxt.com/)
+- **Input Validation**: [Zod](https://zod.dev/)
+- **Package Manager**: [pnpm](https://pnpm.io/)
 
-## Quick Start
+## 🚀 Getting Started
 
-```bash [Terminal]
-npm create nuxt@latest -- -t ui
-```
+### Prerequisites
 
-## Deploy your own
+- Node.js (Latest LTS)
+- pnpm installed (`npm install -g pnpm`)
+- A Supabase account and project
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-template.nuxt.dev%2F&demo-title=Nuxt%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
+### Installation
 
-## Setup
+1. Clone the repository:
+   ```bash
+   cd chat0
+   ```
 
-Make sure to install the dependencies:
+2. Install dependencies:
+   ```bash
+   pnpm install
+   ```
 
-```bash
-pnpm install
-```
+3. Configure environment variables:
+   Create a `.env` file in the root directory and add your Supabase credentials:
+   ```env
+   SUPABASE_URL=your_supabase_project_url
+   SUPABASE_KEY=your_supabase_anon_key
+   ```
 
-## Development Server
+### Development Server
 
 Start the development server on `http://localhost:3000`:
 
@@ -43,7 +54,7 @@ Start the development server on `http://localhost:3000`:
 pnpm dev
 ```
 
-## Production
+## 🏗️ Production
 
 Build the application for production:
 
@@ -51,14 +62,12 @@ Build the application for production:
 pnpm build
 ```
 
-Locally preview production build:
+Locally preview the production build:
 
 ```bash
 pnpm preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## 📄 License
 
-## Renovate integration
-
-Install [Renovate GitHub app](https://github.com/apps/renovate/installations/select_target) on your repository and you are good to go.
+This project is licensed under the MIT License.
