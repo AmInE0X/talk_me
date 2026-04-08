@@ -107,20 +107,7 @@ const sendMessage = async () => {
 </script>
 
 <template>
-  <div class="h-[calc(100vh-var(--header-height,0px))] flex flex-col bg-gray-50 dark:bg-gray-950">
-    <!-- Header -->
-    <header class="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 flex items-center gap-4">
-      <UButton
-        icon="i-lucide-arrow-left"
-        color="neutral"
-        variant="ghost"
-        @click="navigateTo('/room')"
-      />
-      <div class="flex-1">
-        <h1 class="font-semibold text-gray-900 dark:text-white">Room: {{ roomId }}</h1>
-      </div>
-    </header>
-
+  <div class="h-full flex flex-col pt-4">
     <!-- Message Area - Scrollable -->
     <div ref="scrollContainer" class="flex-1 overflow-y-auto">
       <UContainer>
