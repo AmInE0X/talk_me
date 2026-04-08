@@ -31,6 +31,10 @@ const roomId = route.params.id as string;
 const value = ref("");
 const messages = ref<DisplayMessage[]>([]);
 const currentUserEmail = ref<string | undefined>();
+const isLoading = ref(true);
+const isSending = ref(false);
+let channel: any = null;
+
 
 const mapMessage = (msg: any, currentUserId?: string, userEmail?: string): DisplayMessage => ({
   id: msg.id,
@@ -49,39 +53,76 @@ const mapMessage = (msg: any, currentUserId?: string, userEmail?: string): Displ
 });
 
 onMounted(async () => {
-  const { data: { user } } = await $supabase.auth.getUser();
+  const { data: { user }, error: userError } = await $supabase.auth.getUser();
+  if (userError) console.error("User fetch error:", userError);
+  
   const currentUserId = user?.id;
   currentUserEmail.value = user?.email;
+  
+  console.log("Current Room ID:", roomId);
+  console.log("Current User ID:", currentUserId);
+
+  isLoading.value = true;
+
+  // Auto-join room to satisfy RLS constraints
+  if (currentUserId) {
+    const { error: joinError } = await $supabase
+      .from('room_members')
+      .insert({ room_id: roomId, user_id: currentUserId });
+      
+    // Ignore duplicate key errors (code 23505), as it just means they are already a member
+    if (joinError && joinError.code !== '23505') {
+       console.error("Failed to automatically join room:", joinError);
+    }
+  }
 
   // Load history
-  const { data } = await $supabase
+  const { data, error: dbError } = await $supabase
     .from("messages")
     .select("*")
     .eq("room_id", roomId)
     .order("created_at", { ascending: true });
 
+  if (dbError) console.error("Database fetch error:", dbError);
+  console.log("Fetched messages raw data:", data);
+
   if (data) {
     messages.value = data.map(msg => mapMessage(msg, currentUserId, currentUserEmail.value));
+    console.log("Mapped messages:", messages.value);
     nextTick(scrollToBottom);
   }
+  
+  isLoading.value = false;
 
   // 🔥 Realtime subscription
-  $supabase
-    .channel("room-" + roomId)
-    .on(
-      "postgres_changes",
-      {
-        event: "INSERT",
-        schema: "public",
-        table: "messages",
-        filter: `room_id=eq.${roomId}`,
-      },
-      (payload) => {
-        messages.value.push(mapMessage(payload.new, currentUserId, currentUserEmail.value));
-        nextTick(scrollToBottom);
-      }
-    )
-    .subscribe();
+  // Remove existing channel if any
+  const existingChannel = $supabase.getChannels().find(c => c.topic === `realtime:room-${roomId}`);
+  if (existingChannel) {
+    $supabase.removeChannel(existingChannel);
+  }
+
+  channel = $supabase.channel(`room-${roomId}`);
+  channel.on(
+    "postgres_changes",
+    {
+      event: "INSERT",
+      schema: "public",
+      table: "messages",
+      filter: `room_id=eq.${roomId}`,
+    },
+    (payload: any) => {
+      messages.value.push(mapMessage(payload.new, currentUserId, currentUserEmail.value));
+      nextTick(scrollToBottom);
+    }
+  ).subscribe((status: string) => {
+    console.log("Realtime subscription status:", status);
+  });
+});
+
+onUnmounted(() => {
+  if (channel) {
+    $supabase.removeChannel(channel);
+  }
 });
 
 const scrollContainer = ref<HTMLElement | null>(null);
@@ -92,26 +133,36 @@ const scrollToBottom = () => {
 };
 
 const sendMessage = async () => {
-  if (!value.value.trim()) return;
-
+  if (!value.value.trim() || isSending.value) return;
+  
+  isSending.value = true;
   const { data: { user } } = await $supabase.auth.getUser();
 
-  await $supabase.from("messages").insert({
+  const { error } = await $supabase.from("messages").insert({
     content: value.value,
     room_id: roomId,
     user_id: user?.id
   });
 
+  if (error) {
+    console.error("Error sending message:", error);
+  }
+
+  isSending.value = false;
   value.value = "";
 };
 </script>
 
 <template>
-  <div class="h-full flex flex-col pt-4">
+  <div class="flex-1 flex flex-col min-h-0 pt-4">
     <!-- Message Area - Scrollable -->
     <div ref="scrollContainer" class="flex-1 overflow-y-auto">
       <UContainer>
-        <messgelist :messages="messages" />
+        <div v-if="isLoading" class="flex flex-col items-center justify-center py-20 text-primary">
+          <UIcon name="i-lucide-loader-2" class="w-10 h-10 animate-spin mb-4" />
+          <p class="font-medium animate-pulse">Loading messages...</p>
+        </div>
+        <messgelist v-else :messages="messages" />
       </UContainer>
     </div>
 
@@ -123,17 +174,22 @@ const sendMessage = async () => {
           placeholder="Type a message..."
           size="xl"
           class="w-full"
+          :disabled="isLoading || isSending"
           @keydown.enter="sendMessage"
         >
           <template #trailing>
-            <UButton
-              color="primary"
-              variant="ghost"
-              icon="i-lucide-send"
-              :disabled="!value.trim()"
-              class="mr-1"
-              @click="sendMessage"
-            />
+            <div class="flex items-center">
+              <UIcon v-if="isSending" name="i-lucide-loader-2" class="w-5 h-5 mr-3 text-primary animate-spin" />
+              <UButton
+                v-else
+                color="primary"
+                variant="ghost"
+                icon="i-lucide-send"
+                :disabled="!value.trim() || isSending"
+                class="mr-1"
+                @click="sendMessage"
+              />
+            </div>
           </template>
         </UInput>
       </UContainer>
