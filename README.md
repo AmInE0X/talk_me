@@ -68,6 +68,15 @@ Locally preview the production build:
 pnpm preview
 ```
 
+## 🔒 Security & RLS
+
+TalkMe leverages **Supabase Row Level Security (RLS)** to ensure data integrity and user privacy.
+
+### Key Policies:
+- **Authenticated Access**: Only logged-in users can participate in chat rooms.
+- **Message Ownership**: When inserting messages into the `messages` table, the `user_id` column **must match** the authenticated user's ID (`auth.uid()`). This prevents users from impersonating others.
+- **Real-Time Security**: Subscription channels are secured to ensure only authorized users receive message updates.
+
 ## 📄 License
 
 This project is licensed under the MIT License.
